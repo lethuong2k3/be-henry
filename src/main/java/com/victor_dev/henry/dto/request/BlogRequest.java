@@ -11,9 +11,11 @@ public class BlogRequest {
     private String description;
 
     @NotBlank(message = "Image is required")
-    private String imageURL;
+    private String imageUrl;
 
-    private boolean active;
+    @NotBlank(message = "Active is required")
+    private String active;
 
-    private int status;
+    @NotBlank(message = "Status is required")
+    private String status;
 }

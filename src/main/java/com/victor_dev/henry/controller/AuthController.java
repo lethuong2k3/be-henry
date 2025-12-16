@@ -3,6 +3,7 @@ package com.victor_dev.henry.controller;
 import com.victor_dev.henry.dto.request.LoginRequest;
 import com.victor_dev.henry.dto.request.RefreshTokenRequest;
 import com.victor_dev.henry.dto.request.RegistrationRequest;
+import com.victor_dev.henry.dto.response.AuthenticationResponse;
 import com.victor_dev.henry.service.security.AuthService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -30,13 +31,18 @@ public class AuthController {
     }
 
     @PostMapping("/api/login")
-    public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<AuthenticationResponse> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
         return ResponseEntity.ok(authService.login(loginRequest));
     }
 
     @GetMapping("/api/auth/info")
     public ResponseEntity<?> getUserInfo() {
-        return authService.getUserInfo();
+        try {
+            return authService.getUserInfo();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(401)
+                    .body(e.getMessage());
+        }
     }
 
     @PostMapping("/api/auth/logout")
