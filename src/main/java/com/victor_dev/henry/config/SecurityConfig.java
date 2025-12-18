@@ -33,7 +33,6 @@ public class SecurityConfig {
         return authConfig.getAuthenticationManager();
     }
 
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -41,7 +40,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         req -> req
                                 .requestMatchers("/api/**").permitAll()
-                                .requestMatchers("/api/auth/**").hasAnyAuthority("ADMIN")
+                                .requestMatchers("/api/auth/**").hasAnyAuthority("ADMIN", "EMPLOYEE")
+                                .requestMatchers("/api/admin/**").hasAnyAuthority("ADMIN")
                                 .anyRequest().authenticated()
                 ).userDetailsService(userDetailsService)
                 .sessionManagement(

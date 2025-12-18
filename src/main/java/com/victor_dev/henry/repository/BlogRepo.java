@@ -2,9 +2,11 @@ package com.victor_dev.henry.repository;
 
 import com.victor_dev.henry.model.Blog;
 import io.lettuce.core.dynamic.annotation.Param;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -25,4 +27,21 @@ public interface BlogRepo extends JpaRepository<Blog, Long> {
             Pageable pageable
     );
     long countByActiveTrue();
+    List<Blog> findAllByActiveTrue();
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Transactional
+    @Query("UPDATE Blog b SET b.status = :status WHERE b.id IN :ids")
+    int bulkUpdateStatus(
+            @Param("ids") List<Long> ids,
+            @Param("status") Integer status
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Transactional
+    @Query("UPDATE Blog b SET b.active = :active WHERE b.id IN :ids")
+    int bulkUpdateActive(
+            @Param("ids") List<Long> ids,
+            @Param("active") Boolean active
+    );
 }
